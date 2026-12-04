@@ -1,0 +1,19 @@
+---
+import {withBase} from '../lib/urls';
+import {units} from '../instructor/data/catalog';
+const partial=units.filter(unit=>unit.status==='PARTIAL');
+const prepared=units.filter(unit=>unit.status==='CLASSROOM_READY');
+const entries = [
+  {label:'PER CHI IMPARA', title:'Voglio imparare il servizio', text:'Parti dall’unità 01: comprendi il lavoro della sala, poi passa alle attività e al confronto con il docente.', action:'Inizia dall’unità 01', href:'/instructor/unita/01-la-ristorazione-molto-piu-di-un-piatto-servito/#obiettivi', note:'Materiali aperti nell’Instructor Hub · nessun account', tone:'learn'},
+  {label:'PER CHI INSEGNA', title:'Preparo una lezione', text:'Scegli un’unità, consulta le risorse e prepara una sessione da condurre in aula.', action:'Segui la guida docente', href:'/area-docente/', note:'Bozze nel browser · trasferimento tramite file JSON', tone:'teach'},
+  {label:'PER CHI OPERA', title:'Provo gli strumenti', text:'Esplora ricette, costi e simulazioni. Comincia dai dati dimostrativi e controlla i risultati prima dell’uso reale.', action:'Esplora i sette strumenti', href:'/instructor/professional-suite/', note:'Anteprime e beta · dati simulati distinti dai dati reali', tone:'work'}
+];
+---
+<section class="section rl-band--white rl-start" id="inizia" aria-labelledby="rl-start-title">
+  <div class="rl-section-head"><div><p class="rl-eyebrow-line">IL TUO PRIMO PASSO</p><h2 id="rl-start-title">Da dove vuoi cominciare?</h2><p class="muted">Tre ingressi, con un’attività concreta. Scegli in base a ciò che vuoi fare oggi.</p></div></div>
+  <div class="rl-entry-grid">{entries.map(entry=><article class:list={['rl-entry-card',entry.tone]}><p class="rl-eyebrow-line">{entry.label}</p><h3>{entry.title}</h3><p>{entry.text}</p><a class="button secondary" href={withBase(entry.href)}>{entry.action} <span aria-hidden="true">↗</span></a><p class="rl-entry-note">{entry.note}</p></article>)}</div>
+  <p class="rl-start-note">Il curriculum comprende {units.length} unità: {prepared.length} predisposte per l’aula, {partial.length} ancora parziali ({partial.map(unit=>String(unit.order).padStart(2,'0')).join(' e ')}). La preparazione dei materiali non equivale a una certificazione o a una competenza già acquisita.</p>
+</section>
+<style>
+  .rl-start{scroll-margin-top:110px}.rl-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.rl-entry-card{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(22px,2.4vw,34px);border:1px solid #d5deed;border-radius:26px;background:linear-gradient(155deg,#f3efff,#fff 70%)}.rl-entry-card.teach{background:linear-gradient(155deg,#eaf5f3,#fff 70%)}.rl-entry-card.work{background:linear-gradient(155deg,#edf4ff,#fff 70%)}.rl-entry-card h3{margin:8px 0 12px;font-size:clamp(21px,1.8vw,26px);line-height:1.2;color:#081b4b}.rl-entry-card>p:not(.rl-eyebrow-line){color:#405475;line-height:1.65}.rl-entry-card .button{margin-top:auto;white-space:normal;text-align:left;min-height:46px}.rl-entry-card .rl-entry-note{font-size:14px;margin:16px 0 0}.rl-start .rl-start-note{font-size:14px;color:#405475;line-height:1.7;max-width:90ch;margin:22px 0 0}@media(max-width:850px){.rl-entry-grid{grid-template-columns:1fr}.rl-entry-card{gap:4px}.rl-entry-card .button{margin-top:8px}}@media print{.rl-entry-card{background:white;break-inside:avoid}}
+</style>

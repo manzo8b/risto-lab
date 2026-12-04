@@ -1,4 +1,17 @@
 ---
-import Public from '../../layouts/Public.astro';import {withBase} from '../../lib/urls';
+import Public from '../../layouts/Public.astro';
+import {withBase} from '../../lib/urls';
+const steps=[
+ {number:'01',title:'Scegli l’unità',text:'Consulta obiettivi, esercizi e stato dei materiali. Le unità 06 e 18 sono parziali: considera ciò che deve ancora essere rivisto.',href:'/instructor/programmi/il-servizio-in-sala/',action:'Consulta il programma'},
+ {number:'02',title:'Prepara la sessione',text:'Apri Crea lezione, seleziona unità e materiali, poi controlla ordine, tempi e attività. Una bozza è un piano da rivedere, non una validazione didattica.',href:'/instructor/sessioni/nuova/',action:'Crea una lezione'},
+ {number:'03',title:'Conduci e rivedi',text:'Riapri il piano dalla sezione Lezioni e usa la vista Aula per la conduzione. Osserva la prova pratica e ripeti dopo il feedback.',href:'/instructor/sessioni/',action:'Apri le tue lezioni'}
+];
 ---
-<Public title="Instructor Hub"><section class="wrap section"><h1>Instructor Hub</h1><p>Programma, materiali e strumenti per insegnare. Il sito e i materiali ospitati sono pubblici. Le lezioni che prepari restano nel tuo browser, senza sincronizzazione automatica.</p><a class="button" href={withBase('/instructor/')}>Apri Home Docente</a></section></Public>
+<Public title="Instructor Hub" description="Prepara una lezione RISTO-LAB: scegli l’unità, organizza i materiali e conduci la sessione in aula. Bozze locali e backup JSON.">
+ <div class="wrap">
+  <header class="rl-page-banner"><div class="rl-breadcrumb"><a href={withBase('/')}>Home</a><span>/</span><span>Guida docente</span></div><p class="rl-eyebrow-line">DOCENTI E FORMATORI</p><h1>La tua prima lezione<br/>in tre passaggi</h1><p class="lead muted">L’Instructor Hub è l’ambiente per consultare i materiali e preparare una sessione. Puoi usarlo senza creare un account: il sito e i materiali ospitati sono pubblici.</p><div class="actions"><a class="button" href={withBase('/instructor/')}>Apri Home Docente ↗</a><a class="button secondary" href={withBase('/instructor/biblioteca/')}>Consulta la biblioteca</a></div></header>
+  <section class="section" aria-labelledby="teacher-first-steps"><h2 id="teacher-first-steps">Dal programma alla pratica</h2><div class="rl-card-grid">{steps.map(step=><article class="rl-course-card"><div class="rl-card-body"><span class="rl-chip">{step.number}</span><h3>{step.title}</h3><p>{step.text}</p><a class="rl-card-action" href={withBase(step.href)}>{step.action} ↗</a></div></article>)}</div></section>
+  <section class="section" aria-labelledby="teacher-backup"><div class="rl-status-note"><h2 id="teacher-backup">Dove rimane il lavoro</h2><p>Le bozze delle lezioni restano nel browser e nel dispositivo che stai usando. Non vengono sincronizzate automaticamente: cambiando browser o cancellando i dati locali potresti non ritrovarle.</p><p>Esporta una copia JSON prima di cambiare dispositivo e importala nell’altro browser. Conserva il file come backup; evita dati personali degli allievi nelle note.</p></div></section>
+  <section class="section"><h2>Se stai imparando</h2><p class="muted">Puoi leggere le unità e provare le attività. La valutazione pratica richiede osservazione e confronto con un docente; non vengono rilasciati attestati automatici.</p><a class="button secondary" href={withBase('/programmi/')}>Esplora il curriculum ↗</a></section>
+ </div>
+</Public>

@@ -25,7 +25,8 @@ for (const file of files) {
   const markup = readFileSync(file,'utf8');
   if (/<meta\b[^>]*name=["'](?:robots|googlebot)["'][^>]*content=["'][^"']*\bnoindex\b/i.test(markup)) continue;
   let route = part.endsWith('/index.html') ? part.slice(0,-'index.html'.length) : part === 'index.html' ? '' : part;
-  if (route.endsWith('.html')) route = route.slice(0,-5) + '/';
+  // Standalone HTML files keep their extension on GitHub Pages.
+  // Only index.html represents a directory route.
   const absolute = origin + base + route;
   if (!absolute.startsWith(origin + base)) throw new Error('Invalid sitemap route');
   discovered.push(absolute);

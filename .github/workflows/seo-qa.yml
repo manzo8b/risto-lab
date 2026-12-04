@@ -3,6 +3,12 @@ on:
   pull_request:
     paths:
       - 'scripts/generate-seo.mjs'
+      - 'tests/seo-sitemap.test.ts'
+      - 'src/layouts/**'
+      - 'src/components/GettingStarted.astro'
+      - 'src/instructor/pages/**'
+      - 'public/materiali/mise-en-place-masterclass.html'
+      - 'public/instructor/menu-engineering/matrice-allergeni/index.html'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/seo-qa.yml'
@@ -27,6 +33,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          from urllib.parse import urlparse, unquote
           import xml.etree.ElementTree as ET
           sitemap=Path('dist/sitemap.xml')
           assert sitemap.is_file()
@@ -37,5 +44,10 @@ jobs:
           assert all(x.startswith('https://manzo8b.github.io/risto-lab/') for x in urls)
           assert not any('/atelier/' in x or '/404' in x for x in urls)
           assert 'https://manzo8b.github.io/risto-lab/' in urls
+          assert 'https://manzo8b.github.io/risto-lab/materiali/mise-en-place-masterclass.html' in urls
+          for url in urls:
+              path=unquote(urlparse(url).path.removeprefix('/risto-lab/'))
+              target=Path('dist')/path
+              assert target.is_file() or (target/'index.html').is_file(), url
           print('RISTO-LAB SEO QA passed:',len(urls),'URLs; unlisted excluded')
           PY

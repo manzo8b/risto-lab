@@ -18,7 +18,7 @@ jobs:
       - uses: withastro/action@v6
         with:
           node-version: 24
-          build-cmd: npm run check && npm test && npm run build && npm run publication:gate
+          build-cmd: npm run check && npm test && npm run build && npm run publication:gate && python3 migration/apply_legacy_overlay.py --site dist --repository risto-lab --verify-targets
           out-dir: dist
   deploy:
     needs: build

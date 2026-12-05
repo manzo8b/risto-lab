@@ -2,7 +2,7 @@ import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, relative, sep} from 'node:path';
 
 const root = 'dist';
-const origin = 'https://manzo8b.github.io';
+const origin = 'https://marcelojfc.github.io';
 const base = '/risto-lab/';
 const files = [];
 function visit(dir) {

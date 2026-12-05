@@ -11,7 +11,7 @@ test('official MANZO AI bull icon present as a local project asset',()=>{
 test('a reusable brand component links visually to the canonical MANZO AI site',()=>{
  const src=read('src/components/ManzoSignature.astro');
  assert.match(src,/manzo-mark\.svg/);
- assert.match(src,/https:\/\/manzo8b\.github\.io\/manzo-ai\/it\//);
+ assert.match(src,/https:\/\/marcelojfc\.github\.io\/manzo-ai\/it\//);
  assert.match(src,/<img/);
  assert.match(src,/loading="lazy"/);
 });

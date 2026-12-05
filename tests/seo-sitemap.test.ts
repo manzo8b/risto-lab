@@ -27,10 +27,10 @@ test('sitemap preserves standalone filenames and excludes noindex, unlisted and 
     const xml=readFileSync(join(cwd,'dist/sitemap.xml'),'utf8');
     const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
     assert.equal(urls.length,6);
-    assert.ok(urls.includes('https://manzo8b.github.io/risto-lab/materiali/mise-en-place-masterclass.html'));
+    assert.ok(urls.includes('https://marcelojfc.github.io/risto-lab/materiali/mise-en-place-masterclass.html'));
     assert.ok(!urls.some(url=>/atelier|private|404/.test(url)));
     for(const url of urls){
-      const path=url.replace('https://manzo8b.github.io/risto-lab/','');
+      const path=url.replace('https://marcelojfc.github.io/risto-lab/','');
       assert.ok(existsSync(join(cwd,'dist',path.endsWith('/')||!path?path+'index.html':path)),url);
     }
   }finally{rmSync(cwd,{recursive:true,force:true});}

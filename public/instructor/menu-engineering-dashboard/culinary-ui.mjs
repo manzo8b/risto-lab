@@ -1,3 +1,4 @@
+import {createCommunicationState,revokeCommunication,renderCommunication} from './communication-ui.mjs';
 import {indexRecipes,culinaryProfile} from './culinary-core.mjs';
 const T={
 it:{title:'Identità gastronomica',import:'Importa archivio JSON di Recipe Manager',loaded:'Archivio caricato',clear:'Rimuovi archivio',invalid:'Archivio non valido o troppo grande. Nessun dato precedente sostituito.',none:'Nessuna ricetta con questo ID. Importa un archivio compatibile; non viene effettuata alcuna associazione per nome.',mismatch:'ID presente ma nome o categoria differiscono. Verifica la ricetta e i dati economici.',declared:'Ingredienti dichiarati nella ricetta',proposed:'Ingredienti proposti, da verificare',unknown:'Ingredienti con provenienza ignota',sub:'Sottoricette dirette (non elenco completo degli ingredienti)',source:'Fonte dichiarata',method:'Metodo riportato nella ricetta',language:'Lingua originale',missing:'Non documentato',empty:'Nessun elemento riportato',notice:'Dati interni non verificati automaticamente. Ingredienti dichiarati non equivalgono a ingredienti validati. Per allergeni e contaminazioni consulta la Matrice Allergeni e la documentazione della cucina.',draft:'Osservazioni gastronomiche da verificare',technique:'Tecniche di preparazione e cottura',sensory:'Profilo sensoriale e consistenze',origin:'Origine e contesto gastronomico',service:'Temperatura, presentazione e servizio',evidence:'Riferimento documentale o osservazione (fonte e data)',draftNote:'Bozza interna, non approvata; nessun contenuto viene inventato. Rimane in memoria finché l’analisi o l’archivio non cambiano. Esporta la scheda prima di uscire.',export:'Esporta bozza JSON',status:'Da verificare',allergens:'Consulta Matrice Allergeni'},
@@ -7,9 +8,9 @@ en:{title:'Culinary identity',import:'Import Recipe Manager JSON archive',loaded
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
 const fields=['technique','sensory','origin','service','evidence'];
 export function createCulinaryPanel(){
- let archive=null,drafts=new Map(),previous=null,epoch=0;
+ let archive=null,drafts=new Map(),communications=new Map(),previous=null,epoch=0;
  return {
- reset(analysis){if(previous!==analysis){previous=analysis;drafts.clear();epoch++}},
+ reset(analysis){if(previous!==analysis){previous=analysis;drafts.clear();communications.clear();epoch++}},
  render(host,dish,lang){
  const t=T[lang]||T.it;host.replaceChildren(el('h4',t.title));
  const file=el('input');file.type='file';file.accept='.json,application/json';file.id='culinaryArchive';
@@ -26,11 +27,12 @@ export function createCulinaryPanel(){
   for(const key of ['declared','proposed','unknown','sub']){const part=el('div');part.append(el('h5',t[key]));const values=key==='sub'?p.subrecipes.map(x=>(x.name||t.missing)+' · '+x.id):p.ingredients[key];if(values.length){const list=el('ul');for(const v of values)list.append(el('li',v||t.missing));part.append(list)}else part.append(el('p',t.empty));groups.append(part)}body.append(groups);
   const notice=el('p',t.notice);notice.className='muted';const allergen=el('a',t.allergens);allergen.href='../menu-engineering/matrice-allergeni/';body.append(notice,allergen,el('h4',t.draft));
   let draft=drafts.get(dish.id);if(!draft){draft=Object.fromEntries(fields.map(k=>[k,'']));drafts.set(dish.id,draft)}
-  const grid=el('div');grid.className='culinary-groups';for(const key of fields){const label=el('label',t[key]),input=el('textarea');input.id='culinary-'+key;input.maxLength=2000;input.rows=2;input.value=draft[key];input.oninput=()=>{draft[key]=input.value};label.append(input);grid.append(label)}body.append(grid);
-  const exportButton=el('button',t.export);exportButton.type='button';exportButton.id='culinaryExport';exportButton.onclick=()=>{const data={schema:'ristolab.culinary-draft/1',purpose:'internal_unapproved',createdAt:new Date().toISOString(),language:lang,profile:p,observations:{...draft}};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='risto-lab-culinary-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};body.append(exportButton,el('p',t.draftNote));
+  let communication=communications.get(dish.id);if(!communication){communication=createCommunicationState();communications.set(dish.id,communication)}
+  const grid=el('div');grid.className='culinary-groups';for(const key of fields){const label=el('label',t[key]),input=el('textarea');input.id='culinary-'+key;input.maxLength=2000;input.rows=2;input.value=draft[key];input.oninput=()=>{draft[key]=input.value;revokeCommunication(communication);renderCommunication(communicationHost,p,communication,lang)};label.append(input);grid.append(label)}body.append(grid);
+  const exportButton=el('button',t.export);exportButton.type='button';exportButton.id='culinaryExport';exportButton.onclick=()=>{const data={schema:'ristolab.culinary-draft/1',purpose:'internal_unapproved',createdAt:new Date().toISOString(),language:lang,profile:p,observations:{...draft}};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='risto-lab-culinary-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};body.append(exportButton,el('p',t.draftNote));const communicationHost=el('div');communicationHost.className='communication-panel';body.append(communicationHost);renderCommunication(communicationHost,p,communication,lang);
  }
- clear.onclick=()=>{archive=null;drafts.clear();epoch++;clear.disabled=true;state.textContent='';draw()};
- file.onchange=async()=>{const f=file.files?.[0];if(!f)return;const ticket=++epoch;try{if(f.size>20000000)throw Error();const next=indexRecipes(JSON.parse(await f.text()));if(ticket!==epoch||!host.isConnected)return;archive=next;drafts.clear();clear.disabled=false;state.textContent=t.loaded+': '+archive.size;draw()}catch{if(ticket===epoch&&host.isConnected)state.textContent=t.invalid}finally{file.value=''}};
+ clear.onclick=()=>{archive=null;drafts.clear();communications.clear();epoch++;clear.disabled=true;state.textContent='';draw()};
+ file.onchange=async()=>{const f=file.files?.[0];if(!f)return;const ticket=++epoch;try{if(f.size>20000000)throw Error();const next=indexRecipes(JSON.parse(await f.text()));if(ticket!==epoch||!host.isConnected)return;archive=next;drafts.clear();communications.clear();clear.disabled=false;state.textContent=t.loaded+': '+archive.size;draw()}catch{if(ticket===epoch&&host.isConnected)state.textContent=t.invalid}finally{file.value=''}};
  draw();
  }
  };

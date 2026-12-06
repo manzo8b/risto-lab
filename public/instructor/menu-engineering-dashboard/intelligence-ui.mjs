@@ -1,3 +1,4 @@
+import {createCulinaryPanel} from './culinary-ui.mjs';
 import {summarize} from './intelligence-core.mjs';
 const T={
 it:{title:'Control Room · Performance del menu',pending:'Analizza una categoria completa per vedere le priorità.',scope:'Categoria e periodo',simulation:'SIMULAZIONE',preliminary:'DATI PRELIMINARI',classes:'Distribuzione delle classi',top:'Primi 5 piatti per margine I totale positivo',priorities:'Da verificare per primo',none:'Nessun elemento in questa selezione.',shown:'Priorità mostrate / piatti da verificare',lossItems:'Piatti venduti in perdita sugli ingredienti',lossContribution:'Margine I negativo complessivo',loss:'Margine unitario negativo con vendite: verificare prezzo e costo.',negative:'Margine unitario negativo, senza vendite: verificare prima di promuovere.',zeroMargin:'Margine unitario nullo: verificare prezzo e costo.',noSales:'Nessuna vendita: verificare disponibilità e visibilità.',plowhorse:'Molte vendite, margine relativamente basso: verificare porzioni e prezzo.',dog:'Bassa popolarità e margine relativamente basso: verificare ruolo e sprechi.',puzzle:'Margine relativamente alto, poche vendite: verificare descrizione e presentazione.',dish:'Scheda economica del piatto',select:'Seleziona piatto',net:'Prezzo netto IVA',cost:'Costo ingredienti',margin:'Margine I unitario',contribution:'Margine I totale',sold:'Porzioni',share:'Quota vendite',food:'Food cost',classification:'Classe',reference:'Riferimento costo',missing:'Non disponibile',note:'Priorità euristiche: perdite con vendite, margini negativi senza vendite, margine nullo, zero vendite, Plowhorse, Dog, Puzzle. A parità: perdita maggiore o più porzioni, poi ID. Verificare sempre le fonti e il ruolo strategico. Il margine I non è utile netto.',detailNote:'Scheda economica interna; ingredienti, tecniche, vocabolario e racconto professionale richiedono dati gastronomici verificati e saranno integrati nel prossimo incremento.'},
@@ -7,9 +8,9 @@ en:{title:'Control Room · Menu performance',pending:'Analyze a complete categor
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
 const cls=k=>k[0].toUpperCase()+k.slice(1);
 export function createIntelligencePanel(host){
- let previous=null,selected='',summary=null;
+ let previous=null,selected='',summary=null;const culinary=createCulinaryPanel();
  return (analysis,lang)=>{
- const t=T[lang]||T.it;
+ const t=T[lang]||T.it;culinary.reset(analysis);
  host.replaceChildren(el('h3',t.title));
  if(!analysis){previous=null;selected='';summary=null;host.append(el('p',t.pending));return;}
  if(previous!==analysis){summary=summarize(analysis);previous=analysis;selected=summary.top[0]?.id||summary.items[0].id;}
@@ -29,7 +30,7 @@ export function createIntelligencePanel(host){
  top.append(summary.top.length?ranked:el('p',t.none));priorities.append(summary.priorities.length?review:el('p',t.none));grid.append(top,priorities);host.append(grid);
  const note=el('p',t.note);note.className='muted';host.append(note,el('h4',t.dish));
  for(const r of summary.items){const o=el('option',r.name+' · '+r.id);o.value=r.id;select.append(o)}select.value=selected;const label=el('label',t.select);label.append(select);host.append(label,detail);
- function drawDetail(){const r=summary.items.find(x=>x.id===selected);if(!r)return;const d=el('dl');d.className='intel-detail';for(const [k,v] of [['classification',cls(r.classification)],['net',m(r.net)],['cost',m(r.cost)],['margin',m(r.margin)],['contribution',m(r.totalContribution)],['sold',n(r.sold)],['share',p(r.share)],['food',r.foodCostPct===null?t.missing:n(r.foodCostPct)+'%'],['reference',r.reference||t.missing]]){const cell=el('div');cell.append(el('dt',t[k]),el('dd',v));d.append(cell)}const msg=el('p',t.detailNote);msg.className='muted';detail.replaceChildren(d,msg);}
+ function drawDetail(){const r=summary.items.find(x=>x.id===selected);if(!r)return;const d=el('dl');d.className='intel-detail';for(const [k,v] of [['classification',cls(r.classification)],['net',m(r.net)],['cost',m(r.cost)],['margin',m(r.margin)],['contribution',m(r.totalContribution)],['sold',n(r.sold)],['share',p(r.share)],['food',r.foodCostPct===null?t.missing:n(r.foodCostPct)+'%'],['reference',r.reference||t.missing]]){const cell=el('div');cell.append(el('dt',t[k]),el('dd',v));d.append(cell)}const culinaryHost=el('div');culinaryHost.className='culinary-panel';detail.replaceChildren(d,culinaryHost);culinary.render(culinaryHost,r,lang);}
  select.onchange=()=>{selected=select.value;drawDetail()};drawDetail();
  };
 }

@@ -9,7 +9,7 @@ const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.te
 const empty=()=>({menu:'',oral:'',story:'',reference:'',reviewed:false});
 export function createCommunicationState(){return {selected:[],texts:Object.fromEntries(langs.map(l=>[l,empty()])),language:null,filter:'all'}}
 export function revokeCommunication(state){for(const l of langs)state.texts[l].reviewed=false}
-export function renderCommunication(host,profile,state,lang){
+export function renderCommunication(host,profile,state,lang,onChange=()=>{}){
  const t=T[lang]||T.it;host.replaceChildren(el('h4',t.title),el('p',t.intro));
  const filter=el('select');filter.id='communicationFilter';for(const k of ['all','texture','taste','technique','service']){const o=el('option',t[k]);o.value=k;filter.append(o)}filter.value=state.filter;const fl=el('label',t.filter);fl.append(filter);host.append(fl);
  const list=el('div');list.id='communicationGlossary';list.className='communication-glossary';host.append(list);
@@ -22,8 +22,8 @@ export function renderCommunication(host,profile,state,lang){
  const editor=el('div');editor.id='communicationEditor';host.append(editor);
  function drawEditor(){editor.replaceChildren();const l=language.value,localized=T[l],draft=state.texts[l];editor.lang=l;const grid=el('div');grid.className='culinary-groups';const check=el('input');check.type='checkbox';check.id='communicationReview';const status=el('p');status.id='communicationStatus';status.setAttribute('role','status');
  function update(){const result=compose(draft,l);check.checked=draft.reviewed;check.disabled=!(result.menu&&result.oral&&result.story&&result.reference);status.textContent=localized[result.review==='operator_reviewed_draft'?'reviewed':'draft']}
- for(const k of fields){const label=el('label',localized[k]),input=el('textarea');input.id='communication-'+k;input.rows=k==='story'?4:2;input.maxLength=3000;input.value=draft[k];input.oninput=()=>{draft[k]=input.value;draft.reviewed=false;update()};label.append(input);grid.append(label)}
- const label=el('label');label.className='check';label.append(check,el('span',localized.review));check.onchange=()=>{draft.reviewed=check.checked;update()};editor.append(grid,label,status,el('p',localized.invalidated));update();
+ for(const k of fields){const label=el('label',localized[k]),input=el('textarea');input.id='communication-'+k;input.rows=k==='story'?4:2;input.maxLength=3000;input.value=draft[k];input.oninput=()=>{draft[k]=input.value;draft.reviewed=false;update();onChange()};label.append(input);grid.append(label)}
+ const label=el('label');label.className='check';label.append(check,el('span',localized.review));check.onchange=()=>{draft.reviewed=check.checked;update();onChange()};editor.append(grid,label,status,el('p',localized.invalidated));update();
  }
  language.onchange=()=>{state.language=language.value;drawEditor()};drawEditor();
  const button=el('button',t.export);button.type='button';button.id='communicationExport';button.onclick=()=>{const data={schema:'ristolab.communication-draft/1',purpose:'internal_training_not_publication',recipeId:profile.id,recipeName:profile.name,sourceProfile:profile,selectedVocabulary:state.selected.slice(),texts:Object.fromEntries(langs.map(l=>[l,compose(state.texts[l],l)])),createdAt:new Date().toISOString()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='risto-lab-communication-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};host.append(button);

@@ -10,7 +10,7 @@ export function createProfitPanel(host){
  return function render(next,lang){
   const t=T[lang]||T.it;
   if(next!==analysis){analysis=next;selected=next?.items[0]?.id||'';values={};}
-  host.replaceChildren(el('h2',t.title));
+  host.setAttribute('aria-label',t.title);host.replaceChildren(el('h2',t.title));
   if(!analysis){host.append(el('p',t.pending));return;}
   host.append(el('p',t.intro));
   const select=el('select');select.id='profitDish';for(const r of analysis.items){const o=el('option',r.name);o.value=r.id;select.append(o)}select.value=selected;
@@ -22,8 +22,8 @@ export function createProfitPanel(host){
   for(const k of ['net','cost','sold']){const label=el('label',t[k]),input=el('input');input.type='number';input.min='0';input.max='1000000000';input.step=k==='sold'?'1':'any';input.id='profit-'+k;input.value=values[k];controls[k]=input;input.oninput=()=>{values[k]=input.value;update()};label.append(input);fields.append(label)}
   host.append(fields);const resetButton=el('button',t.reset);resetButton.type='button';resetButton.onclick=()=>{reset();update()};host.append(resetButton);
   const output=el('div');output.id='profitOutput';output.setAttribute('aria-live','polite');output.setAttribute('aria-atomic','true');host.append(output);const note=el('p',t.note);note.className='muted';host.append(note);
-  const money=n=>new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}).format(n);
-  const decimal=n=>new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format(n);
+  const currencyFormat=new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}),decimalFormat=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
+  const money=n=>currencyFormat.format(n),decimal=n=>decimalFormat.format(n);
   const percent=n=>n===null?t.na:decimal(n)+'%';
   function update(){
    output.replaceChildren();

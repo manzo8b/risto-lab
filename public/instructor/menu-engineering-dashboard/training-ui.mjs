@@ -1,3 +1,4 @@
+import {archiveAssessment} from './workspace-core.mjs';
 import {rubric,briefingItems,evaluate,briefing} from './training-core.mjs';
 import {scenarios,dialogue} from './service-core.mjs';
 import {compose} from './communication-core.mjs';
@@ -31,12 +32,12 @@ export function renderTraining(host,dish,communication,state,lang){
   function drawExercise(){
    exercise.replaceChildren();const key=l+'/'+sc.value+'/'+reg.value;const a=state.assessments[key]??(state.assessments[key]=newAssessment());const d=dialogue(scenarios,sc.value,l,reg.value);
    const question=el('div');question.className='service-dialogue';question.append(el('h5',L.guest),el('p',d.guest));exercise.append(question);
-   function area(k,caption){const label=el('label',caption),v=el('textarea');v.id='training-'+k;v.maxLength=3000;v.rows=3;v.value=a[k];v.oninput=()=>{a[k]=v.value;if(k==='answer'){a.ratings=Object.fromEntries(rubric.map(r=>[r.id,null]));a.critical='unassessed';for(const r of rubric)exercise.querySelector('#training-rate-'+r.id).value='';exercise.querySelector('#training-critical').value='unassessed';update()}};label.append(v);exercise.append(label)}
+   function area(k,caption){const label=el('label',caption),v=el('textarea');v.id='training-'+k;v.maxLength=3000;v.rows=3;v.value=a[k];v.oninput=()=>{if(k==='answer'){archiveAssessment(a);a[k]=v.value;for(const r of rubric)exercise.querySelector('#training-rate-'+r.id).value='';exercise.querySelector('#training-critical').value='unassessed';update();drawHistory()}else a[k]=v.value};label.append(v);exercise.append(label)}
    area('answer',L.answer);exercise.append(el('h5',L.rubric));
    const grid=el('div');grid.className='training-rubric';
    for(const r of rubric){const cell=el('div');cell.className='training-check';const s=make('rate-'+r.id,r.labels[l]+' · '+r.weight+'%', [['',L.unrated],...L.levels.map((v,i)=>[String(i),v])],a.ratings[r.id]===null?'':String(a.ratings[r.id]),cell);cell.append(el('p',r.guides[l]));s.onchange=()=>{a.ratings[r.id]=s.value===''?null:Number(s.value);update()};grid.append(cell)}exercise.append(grid);
    const critical=make('critical',L.critical,['unassessed','clear','unsafe'].map(k=>[k,L[k]]),a.critical,exercise);critical.onchange=()=>{a.critical=critical.value;update()};
-   area('feedback',L.feedback);const result=el('p');result.id='trainingResult';result.setAttribute('role','status');exercise.append(result,el('p',L.note));if(a.previous){const old=evaluate(a.previous.ratings,a.previous.critical,rubric);const h=el('details');h.append(el('summary',historical[l]),el('p',L.score+': '+(old.score===null?'—':old.score+'/100')+' · '+L[old.status]),el('p',L.answer+': '+a.previous.answer),el('p',L.feedback+': '+a.previous.feedback));exercise.append(h)}
+   area('feedback',L.feedback);const result=el('p');result.id='trainingResult';result.setAttribute('role','status');exercise.append(result,el('p',L.note));const history=el('div');exercise.append(history);function drawHistory(){history.replaceChildren();if(a.previous){const old=evaluate(a.previous.ratings,a.previous.critical,rubric);const h=el('details');h.append(el('summary',historical[l]),el('p',L.score+': '+(old.score===null?'—':old.score+'/100')+' · '+L[old.status]),el('p',L.answer+': '+a.previous.answer),el('p',L.feedback+': '+a.previous.feedback));history.append(h)}}drawHistory();
    function update(){const r=evaluate(a.ratings,a.critical,rubric);result.textContent=L.score+': '+(r.score===null?'—':new Intl.NumberFormat(l,{maximumFractionDigits:2}).format(r.score)+'/100')+' · '+L[r.status];}update();
   }
   sc.onchange=()=>{state.scenario=sc.value;drawExercise()};reg.onchange=()=>{state.register=reg.value;drawExercise()};drawExercise();

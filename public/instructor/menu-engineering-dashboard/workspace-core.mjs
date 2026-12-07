@@ -13,10 +13,11 @@ const textLang=x=>pick(x,[null,...langs]);
 const ratings=x=>{obj(x);return Object.fromEntries(rubric.map(r=>[r.id,pick(x[r.id],[null,0,1,2,3,4])]))};
 const assessment=x=>{obj(x);const a={ratings:ratings(x.ratings),critical:pick(x.critical,['unassessed','clear','unsafe']),answer:str(x.answer,3000),feedback:str(x.feedback,3000)};evaluate(a.ratings,a.critical,rubric);return a};
 const hasAssessment=a=>a.critical!=='unassessed'||Object.values(a.ratings).some(v=>v!==null);
+export function archiveAssessment(a){if(!hasAssessment(a))return false;a.previous=assessment(a);a.ratings=Object.fromEntries(rubric.map(r=>[r.id,null]));a.critical='unassessed';return true}
 export function invalidateTraining(state,language=null){
  let changed=false;
  for(const l of langs){if(language&&l!==language)continue;for(const e of Object.values(state.briefings[l]))if(e.checked){e.checked=false;changed=true}}
- for(const [key,a] of Object.entries(state.assessments)){if(language&&!key.startsWith(language+'/'))continue;if(hasAssessment(a)){a.previous=assessment(a);a.ratings=Object.fromEntries(rubric.map(r=>[r.id,null]));a.critical='unassessed';changed=true}}
+ for(const [key,a] of Object.entries(state.assessments)){if(language&&!key.startsWith(language+'/'))continue;if(archiveAssessment(a))changed=true}
  return changed;
 }
 function identity(dish,digest){if(typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest))fail();return {recipeId:str(dish.id,200),name:str(dish.name,300),category:str(dish.category,300),archiveSha256:digest}}

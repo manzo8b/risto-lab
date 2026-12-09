@@ -1,0 +1,19 @@
+name: Enterprise contract reference QA
+on:
+  pull_request:
+    paths:
+      - 'prototypes/enterprise-intelligence/**'
+      - '.github/workflows/enterprise-contract-qa.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check prototypes/enterprise-intelligence/contract.mjs
+      - run: node prototypes/enterprise-intelligence/contract.test.mjs

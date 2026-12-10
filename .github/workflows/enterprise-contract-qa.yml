@@ -7,6 +7,12 @@ on:
       - 'public/instructor/recipe-manager/**'
       - 'public/instructor/supplier-manager/**'
       - 'tests/enterprise-native.e2e.ts'
+      - 'tests/enterprise-operational.e2e.ts'
+      - 'public/instructor/food-cost-calculator/**'
+      - 'public/instructor/menu-engineering-dashboard/**'
+      - 'public/instructor/menu-engineering/matrice-allergeni/**'
+      - 'public/instructor/menu-design-studio/**'
+      - 'public/instructor/restaurant-simulator/**'
       - '.github/workflows/enterprise-contract-qa.yml'
 permissions:
   contents: read
@@ -28,4 +34,4 @@ jobs:
       - run: cmp prototypes/enterprise-intelligence/storage.mjs public/instructor/enterprise-intelligence-review/storage.mjs
       - run: npm run build
       - run: npx playwright install chrome
-      - run: npx playwright test tests/enterprise-native.e2e.ts
+      - run: npx playwright test tests/enterprise-native.e2e.ts tests/enterprise-operational.e2e.ts

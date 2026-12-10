@@ -21,4 +21,6 @@ async function refresh(){try{history=await listRuns();renderHistory()}catch(e){s
 translate();refresh();
 
 RLReport.mount($('csv'),()=>{if(!run)throw Error('Calcola prima / Calculate first');return {title:'RISTO-LAB · Food Cost Calculator',notice:'Analisi sperimentale; dati mancanti non equivalgono a zero. Nessuna certificazione contabile. / Missing is not zero; not accounting certification.',sections:RLReport.sections({Metadati:{recipeId:run.recipeId,asOf:run.asOf,sourceStatus:run.sourceStatus},Parametri:run.inputs.options,Risultati:run.result,Indicatori:run.metrics,Esclusioni:run.excluded})}},{name:'risto-lab-food-cost-report'});
+
+if(new URLSearchParams(location.search).get('enterprise')==='review'){const link=document.createElement('link');link.rel='stylesheet';link.href='../enterprise-intelligence-review/native-ui.css';document.head.append(link);import('../enterprise-intelligence-review/operational-ui.mjs').then(m=>m.mountOperational('cost',{load:x=>{integrate(x.archive,x.supplier);invalidate();a=x.archive;s=x.supplier;demoHistory=[];$('recipes').value='';$('suppliers').value='';options();syncReview()},read:()=>run})).catch(e=>{const p=document.createElement('p');p.setAttribute('role','alert');p.textContent='Enterprise review: '+e.message;document.body.prepend(p)})}
 </script></body></html>

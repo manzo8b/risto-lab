@@ -1,0 +1,9 @@
+# ADR-001 — Shared local persistence candidate (10 December 2026)
+
+Status: implemented as isolated review candidate, not connected to production applications. Existing Food Cost DB and all legacy exports untouched.
+
+Decision: use one transactional IndexedDB object store keyed by explicit businessId, containing an operation journal plus derived state for each business. Record identity within each envelope is type + recordId; scope is checked by the existing contract. This differs from a normalized compound-key multi-store design; a bounded envelope reduces transaction and restore complexity in a prototype. Reassess storage design before exceeding 2,000 operations or 5 MiB per activity. No automatic purge or migration. Do not equate origin-local storage with authentication, confidentiality or cross-device backup.
+
+Explicit empty new activities, separate demo marker, optimistic generation and record revisions, atomic batches, stale derived artifacts, export with SHA-256 integrity checksum and verified replay into an absent matching workspace only. Checksum detects accidental corruption, not authenticity. A backup can contain confidential material; handle locally. No deletion, overwrite, cloud sync, real data or automatic legacy imports. Legacy preflight is read-only and requires reviewed mapping. Schema semantics, food-safety decisions, authorization, migrations from every existing tool, UX and operator acceptance remain separate gates. Journal retains original operations; no production retention/privacy decision implied.
+
+Tests: existing 16 pure contract cases plus 13 browser cases (including page reload). CI must report actual result before declaring PASS. Next: integrate a reviewed recipe/supplier adapter with native interfaces, inspect all existing formats and test non-destructive migration; retain existing independent tools as fallback.

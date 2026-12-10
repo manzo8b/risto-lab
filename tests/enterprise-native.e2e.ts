@@ -23,3 +23,24 @@ test('native legacy path unchanged without explicit review query',async({page})=
  await page.goto(root+'recipe-manager/');await expect(page.locator('#en-title')).toHaveCount(0);await page.locator('#sample').click();expect((await exportFile(page,'#save')).recipes[0].name).toBe('Pasta al pomodoro');
  await page.goto(root+'supplier-manager/');await expect(page.locator('#en-title')).toHaveCount(0);await expect(page.locator('#new')).toBeVisible();
 });
+test('legacy JSON archives enter only the explicitly selected business, backup restores only absent activity',async({page,context,browser})=>{
+ page.on('dialog',d=>d.accept());await page.goto(path('recipe-manager'));await expect(page.locator('#en-title')).toBeVisible();const a=await create(page,'QA Legacy');
+ // Use the real native export as a fixture, then reimport through the real native input.
+ await page.locator('#sample').click();const legacy=await exportFile(page,'#save');legacy.recipes[0].name='Legacy QA';
+ await page.locator('#file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
+ await expect(page.locator('#editor [data-field=name]')).toHaveValue('Legacy QA');
+ await page.locator('#en-save').click();await expect(page.locator('#en-status')).toContainText('v1');
+ const second=await context.newPage();second.on('dialog',d=>d.accept());await second.goto(path('supplier-manager'));await open(second,a);
+ await second.locator('#new').click();await second.locator('[data-k=name]').fill('QA Product');await second.locator('[data-k=name]').press('Tab');
+ const session=await exportFile(second,'#save');session.products[0].name='Legacy Product';
+ await second.locator('#open').click();await second.locator('#file').setInputFiles({name:'supplier-session.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(session))});await expect(second.locator('[data-k=name]')).toHaveValue('Legacy Product');
+ await second.locator('#en-review').check();await second.locator('#en-save').click();await expect(second.locator('#en-status')).toContainText('v2');
+ const backup=await exportFile(second,'#en-backup'),file={name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))};
+ await second.locator('#en-restore-file').setInputFiles(file);await expect(second.locator('#en-status')).toContainText('workspace_exists');
+ const clean=await browser.newContext();try{
+   const fresh=await clean.newPage();fresh.on('dialog',d=>d.accept());await fresh.goto(path('recipe-manager'));await expect(fresh.locator('#en-title')).toBeVisible();
+   await fresh.locator('#en-restore-file').setInputFiles(file);await expect(fresh.locator('#en-status')).toContainText('v2');
+   expect(await fresh.locator('#en-activity').inputValue()).toBe(a);expect((await exportFile(fresh,'#save')).recipes[0].name).toBe('Legacy QA');
+   await fresh.goto(path('supplier-manager'));await open(fresh,a);expect((await exportFile(fresh,'#export')).products[0].name).toBe('Legacy Product');
+ }finally{await clean.close()}
+});

@@ -1,0 +1,37 @@
+name: Enterprise contract reference QA
+on:
+  pull_request:
+    paths:
+      - 'prototypes/enterprise-intelligence/**'
+      - 'public/instructor/enterprise-intelligence-review/**'
+      - 'public/instructor/recipe-manager/**'
+      - 'public/instructor/supplier-manager/**'
+      - 'tests/enterprise-native.e2e.ts'
+      - 'tests/enterprise-operational.e2e.ts'
+      - 'public/instructor/food-cost-calculator/**'
+      - 'public/instructor/menu-engineering-dashboard/**'
+      - 'public/instructor/menu-engineering/matrice-allergeni/**'
+      - 'public/instructor/menu-design-studio/**'
+      - 'public/instructor/restaurant-simulator/**'
+      - '.github/workflows/enterprise-contract-qa.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check prototypes/enterprise-intelligence/contract.mjs
+      - run: node prototypes/enterprise-intelligence/contract.test.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node prototypes/enterprise-intelligence/storage.browser.test.mjs
+      - run: cmp prototypes/enterprise-intelligence/contract.mjs public/instructor/enterprise-intelligence-review/contract.mjs
+      - run: cmp prototypes/enterprise-intelligence/storage.mjs public/instructor/enterprise-intelligence-review/storage.mjs
+      - run: npm run build
+      - run: npx playwright install chrome
+      - run: npx playwright test tests/enterprise-native.e2e.ts tests/enterprise-operational.e2e.ts

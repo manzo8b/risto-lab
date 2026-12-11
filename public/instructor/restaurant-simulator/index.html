@@ -38,4 +38,6 @@ $('csv').addEventListener('click',()=>{if(!snapshot)return;const {base,scenario}
 $('import').addEventListener('change',async()=>{const f=$('import').files[0];if(!f)return;try{if(f.size>1e6)throw Error('file troppo grande');const x=JSON.parse(await f.text());if(x.schema!==schema)throw Error('schema non compatibile');simulate(x.base);simulate(x.scenario);set('base',x.base);set('scenario',x.scenario);render()}catch(e){status('Importazione non riuscita: '+e.message,true)}});
 
 RLReport.mount($('csv'),()=>{if(!snapshot)throw Error('Completa lo scenario / Complete the scenario');return {title:'RISTO-LAB · Restaurant Simulator',notice:'SIMULAZIONE · ipotesi utente, non previsione o garanzia / User assumptions, not a forecast',sections:RLReport.sections(snapshot)}},{name:'risto-lab-restaurant-scenario'});
+
+if(new URLSearchParams(location.search).get('enterprise')==='review'){const link=document.createElement('link');link.rel='stylesheet';link.href='../enterprise-intelligence-review/native-ui.css';document.head.append(link);import('../enterprise-intelligence-review/operational-ui.mjs').then(m=>m.mountOperational('scenario',{load:p=>{$('scenario-foodCostPct').value=p;render()}})).catch(e=>{const p=document.createElement('p');p.setAttribute('role','alert');p.textContent='Enterprise review: '+e.message;document.body.prepend(p)})}
 </script></body></html>
